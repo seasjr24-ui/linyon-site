@@ -1,0 +1,339 @@
+
+<
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Find Jobs | Linyon</title>
+  <link rel="stylesheet" href="style.css">
+
+  <style>
+    .jobs-page {
+      max-width: 1100px;
+      margin: auto;
+      padding: 65px 24px;
+    }
+    .jobs-page h1 {
+      font-size: clamp(30px, 5vw, 42px);
+    }
+    .jobs-intro {
+      color: #607471;
+      line-height: 1.6;
+    }
+    .notice {
+      background: #e6f6f1;
+      padding: 18px;
+      border-radius: 10px;
+      margin: 30px 0;
+    }
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 15px;
+      margin-bottom: 25px;
+    }
+    .filters input, .filters select {
+      flex: 1;
+      min-width: 180px;
+      padding: 14px;
+      border: 1px solid #d5e3de;
+      border-radius: 9px;
+      background: white;
+      font-size: 15px;
+    }
+    .job-list {
+      display: grid;
+      gap: 18px;
+    }
+    .job-card {
+      background: white;
+      padding: 28px;
+      border: 1px solid #e1ebe7;
+      border-radius: 14px;
+    }
+    .job-card h3 {
+      margin: 12px 0;
+    }
+    .job-card p {
+      color: #607471;
+      line-height: 1.6;
+    }
+    .job-card a {
+      color: #137e68;
+      font-weight: bold;
+      text-decoration: none;
+    }
+    .job-tag {
+      background: #e6f6f1;
+      color: #137e68;
+      padding: 7px 12px;
+      border-radius: 20px;
+      font-size: 13px;
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <a href="index.html" class="logo">LINYON<span>.</span></a>
+    <nav>
+      <a href="index.html" id="homeLink">Home</a>
+      <a href="index.html#resources" id="resourcesLink">Resources</a>
+      <button id="languageBtn" type="button">Kreyòl</button>
+    </nav>
+  </header>
+
+  <main class="jobs-page">
+    <h1 id="pageTitle">Find Your Next Opportunity</h1>
+
+    <p class="jobs-intro" id="intro">
+      Explore employment resources and career pathways in Massachusetts.
+    </p>
+
+    <div class="notice" id="notice">
+      These are job-search resources, not individual job vacancies.
+      Follow the links to browse opportunities.
+    </div>
+
+    <div class="filters">
+      <input type="search" id="searchInput"
+        placeholder="Search jobs or keywords..."
+        aria-label="Search job resources">
+
+      <select id="locationFilter" aria-label="Filter by location">
+        <option value="all">All Locations</option>
+        <option value="Boston">Boston</option>
+        <option value="Brockton">Brockton</option>
+        <option value="Massachusetts">Statewide</option>
+      </select>
+
+      <select id="industryFilter" aria-label="Filter by industry">
+        <option value="all">All Industries</option>
+        <option value="Healthcare">Healthcare</option>
+        <option value="Hospitality">Hospitality</option>
+        <option value="General">General Employment</option>
+      </select>
+    </div>
+
+    <p id="resultCount" aria-live="polite"></p>
+    <div class="job-list" id="jobList"></div>
+  </main>
+
+  <footer>
+    <strong>LINYON.</strong>
+    <p id="footerText">Connecting communities with opportunity.</p>
+    <small>© 2026 Linyon</small>
+  </footer>
+
+  <script>
+let currentLanguage = localStorage.getItem("linyonLanguage") || "en";
+    const translations = {
+      en: {
+        home: "Home",
+        resources: "Resources",
+        title: "Find Your Next Opportunity",
+        intro: "Explore employment resources and career pathways in Massachusetts.",
+        notice: "These are job-search resources, not individual job vacancies. Follow the links to browse opportunities.",
+        search: "Search jobs or keywords...",
+        locations: ["All Locations", "Boston", "Brockton", "Statewide"],
+        industries: ["All Industries", "Healthcare", "Hospitality", "General Employment"],
+        found: "resource(s) found",
+        empty: "No matching resources found. Try another search.",
+        explore: "Explore Opportunities ↗",
+        footer: "Connecting communities with opportunity."
+      },
+      ht: {
+        home: "Akèy",
+        resources: "Resous",
+        title: "Jwenn Pwochen Opòtinite Travay Ou",
+        intro: "Dekouvri resous pou chèche travay ak opòtinite karyè nan Massachusetts.",
+        notice: "Sa yo se resous pou chèche travay, se pa òf travay espesifik. Klike sou lyen yo pou wè opòtinite.",
+        search: "Chèche travay oswa mo kle...",
+        locations: ["Tout Kote", "Boston", "Brockton", "Nan tout eta a"],
+        industries: ["Tout Sektè", "Swen Sante", "Otèl ak Restoran", "Travay An Jeneral"],
+        found: "resous jwenn",
+        empty: "Nou pa jwenn okenn resous ki koresponn. Eseye yon lòt rechèch.",
+        explore: "Eksplore Opòtinite ↗",
+        footer: "Nou konekte kominote yo ak opòtinite."
+      }
+    };
+
+    const jobs = [
+      {
+        location: "Massachusetts",
+        industry: "Healthcare",
+        url: "https://massgeneralbrigham.wd1.myworkdayjobs.com/MGBExternal",
+        en: {
+          title: "Healthcare Careers — Mass General Brigham",
+          description: "Search hospital, patient care, administrative, and support positions."
+        },
+        ht: {
+          title: "Karyè nan Swen Sante — Mass General Brigham",
+          description: "Chèche travay nan lopital, swen pasyan, administrasyon ak sèvis sipò."
+        }
+      },
+      {
+        location: "Boston",
+        industry: "Hospitality",
+        url: "https://www.mass.gov/info-details/masstalent-for-jobseekers",
+        en: {
+          title: "Hospitality & Service Careers",
+          description: "Explore Massachusetts industry resources and job-search tools."
+        },
+        ht: {
+          title: "Karyè nan Otèl ak Restoran",
+          description: "Dekouvri resous pou chèche travay nan diferan sektè nan Massachusetts."
+        }
+      },
+      {
+        location: "Brockton ",
+        industry: "General",
+        url: "https://masshiregbcc.org/jobseekers/",
+        en: {
+          title: "Employment Resources in Brockton",
+          description: "Access Brockton career assistance and local employment resources."
+        },
+        ht: {
+          title: "Resous Travay nan Brockton",
+          description: "Jwenn èd pou chèche travay ak resous pou jwenn yon djòb nan zòn Brockton."
+        }
+      },
+      {
+        location: "Massachusetts",
+        industry: "General",
+        url: "https://www.mass.gov/find-your-next-job-with-masshire-jobquest",
+        en: {
+          title: "Massachusetts Job Search",
+          description: "Search statewide openings and access job-search support."
+        },
+        ht: {
+          title: "Chèche Travay nan Massachusetts",
+          description: "Chèche opòtinite travay atravè eta a epi jwenn èd pou devlope karyè ou."
+        }
+      }
+    ];
+
+    const searchInput = document.getElementById("searchInput");
+    const locationFilter = document.getElementById("locationFilter");
+    const industryFilter = document.getElementById("industryFilter");
+    const jobList = document.getElementById("jobList");
+    const resultCount = document.getElementById("resultCount");
+
+    function displayJobs() {
+      const keyword = searchInput.value.toLowerCase().trim();
+      const location = locationFilter.value;
+      const industry = industryFilter.value;
+      const t = translations[currentLanguage];
+
+      const filteredJobs = jobs.filter(job => {
+        const searchableText = [
+          job.en.title,
+          job.en.description,
+          job.ht.title,
+          job.ht.description,
+          job.location,
+          job.industry
+        ].join(" ").toLowerCase();
+
+        const matchesSearch = searchableText.includes(keyword);
+
+        const matchesLocation =
+          location === "all" ||
+          job.location === location ||
+          job.location === "Massachusetts";
+
+        const matchesIndustry =
+          industry === "all" || job.industry === industry;
+
+        return matchesSearch && matchesLocation && matchesIndustry;
+      });
+
+      jobList.innerHTML = "";
+      resultCount.textContent =
+        `${filteredJobs.length} ${t.found}`;
+
+      if (filteredJobs.length === 0) {
+        jobList.textContent = t.empty;
+        return;
+      }
+
+      filteredJobs.forEach(job => {
+        const card = document.createElement("article");
+        card.className = "job-card";
+        
+
+        const tag = document.createElement("span");
+        tag.className = "job-tag";
+
+        const locationName = job.location;
+        const industryName =
+          currentLanguage === "ht"
+            ? ({
+                Healthcare: "Swen Sante",
+                Hospitality: "Otèl ak Restoran",
+                General: "Travay An Jeneral"
+              })[job.industry]
+            : job.industry;
+
+        tag.textContent = `${industryName} • ${locationName}`;
+
+        const heading = document.createElement("h3");
+        heading.textContent = job[currentLanguage].title;
+
+        const description = document.createElement("p");
+        description.textContent = job[currentLanguage].description;
+
+        const link = document.createElement("a");
+        link.href = job.url;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        link.textContent = t.explore;
+
+        card.append(tag, heading, description, link);
+        jobList.appendChild(card);
+      });
+    }
+
+    function translatePage() {
+      const t = translations[currentLanguage];
+
+      document.documentElement.lang = currentLanguage;
+      document.getElementById("homeLink").textContent = t.home;
+      document.getElementById("resourcesLink").textContent = t.resources;
+      document.getElementById("languageBtn").textContent =
+        currentLanguage === "en" ? "Kreyòl" : "English";
+
+      document.getElementById("pageTitle").textContent = t.title;
+      document.getElementById("intro").textContent = t.intro;
+      document.getElementById("notice").textContent = t.notice;
+      document.getElementById("footerText").textContent = t.footer;
+
+      searchInput.placeholder = t.search;
+      searchInput.setAttribute("aria-label", t.search);
+
+      [...locationFilter.options].forEach((option, index) => {
+        option.textContent = t.locations[index];
+      });
+
+      [...industryFilter.options].forEach((option, index) => {
+        option.textContent = t.industries[index];
+      });
+
+      displayJobs();
+    }
+
+    document.getElementById("languageBtn").addEventListener("click", () => {
+      currentLanguage = currentLanguage === "en" ? "ht" : "en";
+localStorage.setItem("linyonLanguage", currentLanguage);
+translatePage();
+    });
+
+    searchInput.addEventListener("input", displayJobs);
+    locationFilter.addEventListener("change", displayJobs);
+    industryFilter.addEventListener("change", displayJobs);
+
+    translatePage();
+  </script>
+</body>
+</html>
